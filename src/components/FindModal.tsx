@@ -18,10 +18,9 @@ interface FindModalProps {
   open: boolean;
   store: SkillTreeStore;
   onClose: () => void;
-  onOpenSponsor: () => void;
 }
 
-export function FindModal({ open, store, onClose, onOpenSponsor }: FindModalProps) {
+export function FindModal({ open, store, onClose }: FindModalProps) {
   const [query, setQuery] = useState("");
   const [materialsStatus, setMaterialsStatus] = useState<"idle" | "loading" | "partial" | "done">("idle");
   const [revision, setRevision] = useState(0);
@@ -85,14 +84,12 @@ export function FindModal({ open, store, onClose, onOpenSponsor }: FindModalProp
       ) {
         results.push({
           key: `tool-${tool.id}`,
-          kind: tool.sponsor ? "Sponsor" : "Tool",
+          kind: "Tool",
           title: tool.name,
           sub: tool.badge || tool.cat,
           action: () => {
             onClose();
-            if (tool.sponsor) {
-              onOpenSponsor();
-            } else if (tool.url) {
+            if (tool.url) {
               window.open(tool.url, "_blank", "noopener,noreferrer");
             }
           },
@@ -101,7 +98,7 @@ export function FindModal({ open, store, onClose, onOpenSponsor }: FindModalProp
     });
 
     return results;
-  }, [open, trimmed, store, onClose, onOpenSponsor]);
+  }, [open, trimmed, store, onClose]);
 
   const needsMaterials =
     open &&
@@ -179,7 +176,7 @@ export function FindModal({ open, store, onClose, onOpenSponsor }: FindModalProp
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search 19,000+ materials, skills, disciplines, or tools..."
+            placeholder="Search 33,000+ materials, skills, disciplines, or tools..."
           />
           <button type="button" className="btn" onClick={onClose}>
             Esc

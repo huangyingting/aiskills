@@ -14,6 +14,26 @@ const KEY_LEARNED = "aiskilltree2027_learned_v2";
 const KEY_MATERIALS = "aiskilltree2027_learned_materials_v1";
 const KEY_SAVED_TOOLS = "aiskilltree2027_saved_tools_v1";
 
+const LUMINOUS_ACCENTS: Record<string, string> = {
+  foundations: "#60a5fa",
+  vibecoding: "#2dd4bf",
+  agents: "#a78bfa",
+  filmmaking: "#fb7185",
+  imagegen: "#fbbf24",
+  motion: "#f472b6",
+  spatial: "#38bdf8",
+  gamedev: "#34d399",
+  audio: "#c084fc",
+  creators: "#fb923c",
+  ads: "#14b8a6",
+  ml: "#818cf8",
+  localai: "#22d3ee",
+  robotics: "#f59e0b",
+  quant: "#4ade80",
+  professions: "#f43f5e",
+  evals: "#94a3b8",
+};
+
 function readSet(storageKey: string): Set<string> {
   if (typeof window === "undefined") return new Set();
   try {
@@ -52,10 +72,14 @@ export class SkillTreeStore {
 
   constructor() {
     const cloned = JSON.parse(JSON.stringify(rawData)) as SkillTreeData;
+    cloned.orbitalTools = (cloned.orbitalTools || []).filter((t) => !t.sponsor);
     this.data = cloned;
 
     this.data.disciplines.forEach((disc, discIdx) => {
       disc.index = discIdx;
+      if (LUMINOUS_ACCENTS[disc.id]) {
+        disc.accent = LUMINOUS_ACCENTS[disc.id];
+      }
       this.discById[disc.id] = disc;
       disc.skills.forEach((skill, skillIdx) => {
         skill.disciplineId = disc.id;

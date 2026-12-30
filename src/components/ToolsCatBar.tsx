@@ -29,17 +29,16 @@ const SHORT_LABELS: Record<string, string> = {
 
 interface ToolsCatBarProps {
   store: SkillTreeStore;
-  onOpenSponsor: () => void;
 }
 
-export function ToolsCatBar({ store, onOpenSponsor }: ToolsCatBarProps) {
+export function ToolsCatBar({ store }: ToolsCatBarProps) {
   const { state, data } = store;
   const isOpen = state.lens === "tools";
   const savedCount = state.savedTools.size;
   const categories =
     savedCount > 0 ? ["All", "My Stack", ...TOOL_CATEGORIES.slice(1)] : TOOL_CATEGORIES;
   const activeCat = categories.includes(state.toolCategory) ? state.toolCategory : "All";
-  const totalTools = data.orbitalTools.filter((t) => !t.sponsor).length;
+  const totalTools = data.orbitalTools.length;
   const isShifted = isOpen && activeCat !== "All";
 
   return (
@@ -48,9 +47,8 @@ export function ToolsCatBar({ store, onOpenSponsor }: ToolsCatBarProps) {
       id="toolsCatBar"
       aria-label="Tool Categories"
     >
-      {isOpen ? (
-        <>
-          {categories.map((cat) => {
+      {isOpen
+        ? categories.map((cat) => {
             let label = SHORT_LABELS[cat] || cat;
             if (cat === "All") label = `All (${totalTools})`;
             else if (cat === "My Stack") label = `Stack (${savedCount})`;
@@ -64,13 +62,8 @@ export function ToolsCatBar({ store, onOpenSponsor }: ToolsCatBarProps) {
                 {label}
               </button>
             );
-          })}
-          <span className="cat-sep" />
-          <button type="button" className="cat-tab sponsor" onClick={onOpenSponsor}>
-            + Feature
-          </button>
-        </>
-      ) : null}
+          })
+        : null}
     </div>
   );
 }

@@ -8,19 +8,14 @@ import type { TooltipData } from "@/lib/types";
 interface StageCanvasProps {
   store: SkillTreeStore;
   onTooltipChange: (tooltip: TooltipData) => void;
-  onOpenSponsor: () => void;
 }
 
-export function StageCanvas({
-  store,
-  onTooltipChange,
-  onOpenSponsor,
-}: StageCanvasProps) {
+export function StageCanvas({ store, onTooltipChange }: StageCanvasProps) {
   const wheelRef = useRef<HTMLCanvasElement | null>(null);
   const stageRef = useRef<HTMLCanvasElement | null>(null);
   const overlayRef = useRef<HTMLCanvasElement | null>(null);
-  const callbacksRef = useRef({ onTooltipChange, onOpenSponsor });
-  callbacksRef.current = { onTooltipChange, onOpenSponsor };
+  const callbacksRef = useRef({ onTooltipChange });
+  callbacksRef.current = { onTooltipChange };
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -106,9 +101,7 @@ export function StageCanvas({
         showTip(
           e.clientX,
           e.clientY,
-          tool.sponsor
-            ? "Sponsor Slot"
-            : `${tool.category || tool.cat}${tool.badge ? ` · ${tool.badge}` : ""}`,
+          `${tool.category || tool.cat}${tool.badge ? ` · ${tool.badge}` : ""}`,
           tool.name,
           tool.desc || tool.cat
         );
@@ -168,8 +161,7 @@ export function StageCanvas({
         if (state.level === 1) store.openDiscipline(hit.discId);
         else store.openSkill(hit.id);
       } else if (hit.type === "orbit") {
-        if (hit.tool.sponsor) callbacksRef.current.onOpenSponsor();
-        else if (hit.tool.url) window.open(hit.tool.url, "_blank", "noopener,noreferrer");
+        if (hit.tool.url) window.open(hit.tool.url, "_blank", "noopener,noreferrer");
       } else if (hit.type === "resource" && hit.url) {
         window.open(hit.url, "_blank", "noopener,noreferrer");
       }

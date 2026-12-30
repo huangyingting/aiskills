@@ -6,7 +6,6 @@ import type { TooltipData } from "@/lib/types";
 import { FindModal } from "./FindModal";
 import { Hud } from "./Hud";
 import { Sidebar } from "./Sidebar";
-import { SponsorModal } from "./SponsorModal";
 import { StageCanvas } from "./StageCanvas";
 import { ToolsCatBar } from "./ToolsCatBar";
 import { Tooltip } from "./Tooltip";
@@ -23,7 +22,7 @@ const EMPTY_TOOLTIP: TooltipData = {
 export function SkillTreeApp() {
   const store = useMemo(() => getSkillTreeStore(), []);
   const [, setTick] = useState(0);
-  const [activeModal, setActiveModal] = useState<"find" | "sponsor" | null>(null);
+  const [findOpen, setFindOpen] = useState(false);
   const [tooltip, setTooltip] = useState<TooltipData>(EMPTY_TOOLTIP);
 
   useEffect(() => {
@@ -32,27 +31,26 @@ export function SkillTreeApp() {
     return unsub;
   }, [store]);
 
-  const openFind = useCallback(() => setActiveModal("find"), []);
-  const openSponsor = useCallback(() => setActiveModal("sponsor"), []);
-  const closeModals = useCallback(() => setActiveModal(null), []);
+  const openFind = useCallback(() => setFindOpen(true), []);
+  const closeFind = useCallback(() => setFindOpen(false), []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
         if (e.key === "Escape") {
-          setActiveModal(null);
+          setFindOpen(false);
         }
         return;
       }
       if (e.key.toLowerCase() === "f") {
         e.preventDefault();
-        setActiveModal("find");
+        setFindOpen(true);
       } else if (e.key === "Escape") {
-        setActiveModal((cur) => {
-          if (cur) return null;
+        setFindOpen((cur) => {
+          if (cur) return false;
           store.goBack();
-          return null;
+          return false;
         });
       }
     };
@@ -62,22 +60,12 @@ export function SkillTreeApp() {
 
   return (
     <>
-      <StageCanvas
-        store={store}
-        onTooltipChange={setTooltip}
-        onOpenSponsor={openSponsor}
-      />
-      <Hud store={store} onOpenFind={openFind} onOpenSponsor={openSponsor} />
-      <Sidebar store={store} onOpenSponsor={openSponsor} />
-      <ToolsCatBar store={store} onOpenSponsor={openSponsor} />
+      <StageCanvas store={store} onTooltipChange={setTooltip} />
+      <Hud store={store} onOpenFind={openFind} />
+      <Sidebar store={store} />
+      <ToolsCatBar store={store} />
       <Tooltip tooltip={tooltip} />
-      <FindModal
-        open={activeModal === "find"}
-        store={store}
-        onClose={closeModals}
-        onOpenSponsor={openSponsor}
-      />
-      <SponsorModal open={activeModal === "sponsor"} onClose={closeModals} />
+      <FindModal open={findOpen} store={store} onClose={closeFind} />
     </>
   );
 }

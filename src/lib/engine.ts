@@ -65,6 +65,10 @@ function stepSpring(
   return [nextVal, nextVel];
 }
 
+const FONT_SANS = '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif';
+const FONT_DISPLAY = '"Space Grotesk", "Plus Jakarta Sans", sans-serif';
+const FONT_MONO = '"IBM Plex Mono", ui-monospace, monospace';
+
 function makeCircularBitmap(img: HTMLImageElement): HTMLCanvasElement {
   const c = document.createElement("canvas");
   c.width = 96;
@@ -75,7 +79,9 @@ function makeCircularBitmap(img: HTMLImageElement): HTMLCanvasElement {
     ctx.arc(48, 48, 48, 0, Math.PI * 2);
     ctx.closePath();
     ctx.clip();
-    ctx.drawImage(img, 0, 0, 96, 96);
+    ctx.fillStyle = "#f1f5f9";
+    ctx.fillRect(0, 0, 96, 96);
+    ctx.drawImage(img, 10, 10, 76, 76);
   }
   return c;
 }
@@ -473,7 +479,7 @@ export class SkillTreeEngine {
 
       if (cam.level2Blend > 0.05) {
         const focusX = cx - rNode * curScale;
-        c.strokeStyle = `rgba(20,23,26,${0.08 * cam.level2Blend})`;
+        c.strokeStyle = `rgba(148,163,184,${0.12 * cam.level2Blend})`;
         c.lineWidth = 1;
         c.beginPath();
         c.moveTo(0, cy);
@@ -489,8 +495,8 @@ export class SkillTreeEngine {
         c.beginPath();
         c.arc(cx, cy, radius * curScale, 0, Math.PI * 2);
         c.strokeStyle =
-          idx === 2 ? "rgba(20,23,26,0.16)" : "rgba(20,23,26,0.075)";
-        c.lineWidth = 0.75;
+          idx === 2 ? "rgba(56,189,248,0.22)" : "rgba(148,163,184,0.12)";
+        c.lineWidth = idx === 2 ? 0.9 : 0.75;
         c.stroke();
       });
 
@@ -521,21 +527,21 @@ export class SkillTreeEngine {
           const ctrlY = cy + (n.y + other.y - 2 * cy) * 0.16;
           c.quadraticCurveTo(ctrlX, ctrlY, other.x, other.y);
           c.strokeStyle = isHighlighted
-            ? "rgba(20,23,26,0.62)"
+            ? "rgba(226,232,240,0.62)"
             : dimmed
-              ? "rgba(20,23,26,0.045)"
+              ? "rgba(148,163,184,0.045)"
               : bothStrong
-                ? "rgba(20,23,26,0.38)"
-                : "rgba(20,23,26,0.18)";
-          c.lineWidth = isHighlighted ? 1.2 : bothStrong ? 0.9 : 0.72;
+                ? "rgba(148,163,184,0.4)"
+                : "rgba(148,163,184,0.17)";
+          c.lineWidth = isHighlighted ? 1.25 : bothStrong ? 0.95 : 0.72;
           c.stroke();
         });
       });
 
       if (cam.level2Blend < 0.7) {
-        const crossAlpha = 0.34 * Math.max(0, 1 - cam.level2Blend * 1.5);
+        const crossAlpha = 0.45 * Math.max(0, 1 - cam.level2Blend * 1.5);
         const arm = 5 * s;
-        c.strokeStyle = `rgba(20,23,26,${crossAlpha})`;
+        c.strokeStyle = `rgba(56,189,248,${crossAlpha})`;
         c.lineWidth = 1;
         c.beginPath();
         c.moveTo(cx - arm, cy);
@@ -576,21 +582,23 @@ export class SkillTreeEngine {
           c.moveTo(x0, y0);
           c.bezierCurveTo(x1, y1, x2, y2, x3, y3);
           const lineAlpha = isDimmed
-            ? 0.04
+            ? 0.05
             : isSkillHovered
-              ? 0.85
+              ? 0.88
               : isLearned
-                ? 0.48
-                : 0.14;
-          c.strokeStyle = `rgba(20,23,26,${lineAlpha})`;
-          c.lineWidth = isSkillHovered ? 1.2 : isLearned ? 0.8 : 0.55;
+                ? 0.56
+                : 0.18;
+          c.strokeStyle = isSkillHovered || isLearned
+            ? rgba(n.d.accent, lineAlpha)
+            : `rgba(148,163,184,${lineAlpha})`;
+          c.lineWidth = isSkillHovered ? 1.3 : isLearned ? 0.9 : 0.6;
           c.stroke();
 
           if (isSelected && cam.level2Blend > 0.35) {
             const rows = skillLen > 5 ? 4 : 5;
             const dotSize = 2.1 * curScale;
-            const lowAlpha = Math.min(1, (isLearned ? 0.36 : 0.15) + (isSkillHovered ? 0.25 : 0));
-            const highAlpha = Math.min(1, (isLearned ? 0.88 : 0.36) + (isSkillHovered ? 0.28 : 0));
+            const lowAlpha = Math.min(1, (isLearned ? 0.4 : 0.18) + (isSkillHovered ? 0.25 : 0));
+            const highAlpha = Math.min(1, (isLearned ? 0.92 : 0.42) + (isSkillHovered ? 0.28 : 0));
 
             c.save();
             c.translate(cx, cy);
@@ -598,7 +606,7 @@ export class SkillTreeEngine {
 
             c.fillStyle = isLearned
               ? rgba(n.d.accent, lowAlpha)
-              : `rgba(20,23,26,${lowAlpha})`;
+              : `rgba(203,213,225,${lowAlpha})`;
             for (let col = 0; col < 30; col++) {
               const rx = (rBranchStart + 4 + col * 3.35) * curScale;
               for (let row = 0; row < rows; row++) {
@@ -611,7 +619,7 @@ export class SkillTreeEngine {
 
             c.fillStyle = isLearned
               ? rgba(n.d.accent, highAlpha)
-              : `rgba(20,23,26,${highAlpha})`;
+              : `rgba(226,232,240,${highAlpha})`;
             for (let col = 0; col < 30; col++) {
               const rx = (rBranchStart + 4 + col * 3.35) * curScale;
               for (let row = 0; row < rows; row++) {
@@ -639,8 +647,8 @@ export class SkillTreeEngine {
               c.save();
               c.translate(cx, cy);
               c.rotate(skAngle);
-              c.strokeStyle = n.d.accent || "#181818";
-              c.lineWidth = 1.6;
+              c.strokeStyle = n.d.accent || "#38bdf8";
+              c.lineWidth = 1.8;
               c.beginPath();
               c.moveTo(outerR - tick, -halfH);
               c.lineTo(outerR, -halfH);
@@ -653,15 +661,15 @@ export class SkillTreeEngine {
               const maxTextW = Math.max(150, outerX - 30);
               c.textAlign = "right";
               c.textBaseline = "middle";
-              c.font = "500 11.5px Inter, sans-serif";
-              c.fillStyle = "#5b5750";
+              c.font = `500 11.5px ${FONT_SANS}`;
+              c.fillStyle = "#94a3b8";
               const resCount = sk.resourceCount ?? sk.resources?.length ?? 0;
               const metaText = `${resCount.toLocaleString("en-US")} ${
                 resCount === 1 ? "material" : "materials"
               }${isLearned ? " · Learned" : ""}`;
               c.fillText(metaText, outerX - 14, outerY - 9, maxTextW);
-              c.font = "600 14px Inter, sans-serif";
-              c.fillStyle = "#14171a";
+              c.font = `600 14.5px ${FONT_DISPLAY}`;
+              c.fillStyle = "#f8fafc";
               c.fillText(sk.title, outerX - 14, outerY + 9, maxTextW);
               c.restore();
             }
@@ -728,8 +736,10 @@ export class SkillTreeEngine {
         const nodeR = isSelected ? 18 * s : 10.5 * curScale;
         if (isSelected && cam.level2Blend > 0.5) {
           c.beginPath();
-          c.arc(n.x, n.y, nodeR + 6, 0, Math.PI * 2);
-          c.strokeStyle = rgba(n.d.accent, 0.28);
+          c.arc(n.x, n.y, nodeR + 8, 0, Math.PI * 2);
+          c.fillStyle = rgba(n.d.accent, 0.14);
+          c.fill();
+          c.strokeStyle = rgba(n.d.accent, 0.45);
           c.lineWidth = 1.2;
           c.stroke();
 
@@ -737,29 +747,35 @@ export class SkillTreeEngine {
           c.arc(n.x, n.y, nodeR, 0, Math.PI * 2);
           c.fillStyle = n.d.accent;
           c.fill();
-          c.strokeStyle = "#ffffff";
-          c.lineWidth = 2;
+          c.strokeStyle = "#070b14";
+          c.lineWidth = 2.2;
           c.stroke();
 
-          c.font = "600 13.5px Inter, sans-serif";
-          c.fillStyle = "#14171a";
+          c.font = `600 14px ${FONT_DISPLAY}`;
+          c.fillStyle = "#f8fafc";
           c.textAlign = "center";
           c.textBaseline = "middle";
           c.fillText(n.d.name, n.x, n.y + nodeR + 22);
         } else {
+          if (!isDimmed) {
+            c.beginPath();
+            c.arc(n.x, n.y, nodeR + 4.5, 0, Math.PI * 2);
+            c.fillStyle = rgba(n.d.accent, isHovered ? 0.24 : 0.11);
+            c.fill();
+          }
           c.beginPath();
           c.arc(n.x, n.y, nodeR, 0, Math.PI * 2);
-          c.fillStyle = isDimmed ? "rgba(24,24,24,0.16)" : n.d.accent || "#a51c30";
+          c.fillStyle = isDimmed ? "rgba(148,163,184,0.16)" : n.d.accent || "#38bdf8";
           c.fill();
-          c.strokeStyle = "#f8f6f0";
+          c.strokeStyle = "#070b14";
           c.lineWidth = isHovered ? 2.2 : 1.5;
           c.stroke();
 
           if ((isHovered || n.learnedCount > 0) && !isDimmed) {
             c.beginPath();
-            c.arc(n.x, n.y, nodeR + 4.5, 0, Math.PI * 2);
-            c.strokeStyle = rgba(n.d.accent, 0.35);
-            c.lineWidth = 1.1;
+            c.arc(n.x, n.y, nodeR + 5, 0, Math.PI * 2);
+            c.strokeStyle = rgba(n.d.accent, 0.55);
+            c.lineWidth = 1.2;
             c.stroke();
           }
         }
@@ -864,11 +880,11 @@ export class SkillTreeEngine {
 
         this.ctx.textAlign = "right";
         this.ctx.textBaseline = "middle";
-        this.ctx.font = "500 13px Inter, sans-serif";
-        this.ctx.fillStyle = "#181818";
+        this.ctx.font = `600 13px ${FONT_SANS}`;
+        this.ctx.fillStyle = "#f1f5f9";
         this.ctx.fillText(n.d.name, lx, ly - 7, Math.max(40, lx - 10));
-        this.ctx.font = "400 11px Inter, sans-serif";
-        this.ctx.fillStyle = "#635f58";
+        this.ctx.font = `400 11px ${FONT_SANS}`;
+        this.ctx.fillStyle = "#94a3b8";
         this.ctx.fillText(`${n.d.materialsLabel || "0"} materials`, lx, ly + 8);
         this.ctx.restore();
 
@@ -885,7 +901,7 @@ export class SkillTreeEngine {
       }
 
       if (cam.level2Blend < 0.65) {
-        const labelAlpha = (1 - cam.level2Blend * 1.55) * (isDimmed ? 0.32 : 1);
+        const labelAlpha = (1 - cam.level2Blend * 1.55) * (isDimmed ? 0.28 : 1);
         const lx = cx + Math.cos(n.a) * rLabel * curScale;
         const ly = cy + Math.sin(n.a) * rLabel * curScale;
         this.ctx.save();
@@ -899,16 +915,16 @@ export class SkillTreeEngine {
         this.ctx.textBaseline = "middle";
         this.ctx.font = `${isHovered || n.learnedCount >= 3 ? "600" : "500"} ${
           (count > 14 ? 12.2 : 13.5) * s
-        }px Inter, sans-serif`;
+        }px ${FONT_SANS}`;
         this.ctx.fillStyle =
-          isHovered || n.learnedCount >= 3 ? "#181818" : "#5b5750";
+          isHovered || n.learnedCount >= 3 ? "#f8fafc" : "#cbd5e1";
         this.ctx.fillText(n.d.name, lx, ly - 6.5 * s);
 
         const sub = `${n.learnedCount}/${n.d.skills.length} · ${
           n.d.materialsLabel || "0"
         } materials`;
-        this.ctx.font = `400 ${(count > 14 ? 10.2 : 11) * s}px Inter, sans-serif`;
-        this.ctx.fillStyle = "#79818c";
+        this.ctx.font = `400 ${(count > 14 ? 10.2 : 11) * s}px ${FONT_SANS}`;
+        this.ctx.fillStyle = "#7c8ea6";
         this.ctx.fillText(sub, lx, ly + 7.5 * s);
         this.ctx.restore();
 
@@ -929,8 +945,8 @@ export class SkillTreeEngine {
       const targetCtx = useWheelCache ? this.wheelCtx : this.ctx;
       targetCtx.save();
       targetCtx.globalAlpha *= 1 - cam.level2Blend * 2;
-      targetCtx.font = `400 ${8.5 * s}px "JetBrains Mono", monospace`;
-      targetCtx.fillStyle = "#7b838e";
+      targetCtx.font = `400 ${8.5 * s}px ${FONT_MONO}`;
+      targetCtx.fillStyle = "#64748b";
       targetCtx.textAlign = "center";
       targetCtx.textBaseline = "middle";
       const textR = (rRing + 9) * curScale;
@@ -1010,7 +1026,7 @@ export class SkillTreeEngine {
       c.closePath();
       c.fill();
     } else {
-      c.font = `600 ${Math.max(9, r * 0.52)}px Inter, sans-serif`;
+      c.font = `600 ${Math.max(9, r * 0.52)}px ${FONT_DISPLAY}`;
       c.textAlign = "center";
       c.textBaseline = "middle";
       c.fillText((logo || "?").slice(0, 2).toUpperCase(), 0, 0.5);
@@ -1027,42 +1043,55 @@ export class SkillTreeEngine {
     c: CanvasRenderingContext2D
   ): void {
     this.ensureToolIcon(tool);
-    if (tool.sponsor) {
-      c.beginPath();
-      c.arc(x, y, r, 0, Math.PI * 2);
-      c.fillStyle = hovered ? "#181818" : "#f8f6f0";
-      c.fill();
-      c.setLineDash([3.5, 3]);
-      c.strokeStyle = hovered ? "#181818" : "#837e75";
-      c.lineWidth = hovered ? 1.5 : 1;
-      c.stroke();
-      c.setLineDash([]);
-      this.drawFallbackGlyph("sponsor", x, y, r, hovered ? "#ffffff" : "#14171a", c);
-      return;
-    }
 
     const bitmap = this.iconBitmaps[tool.id];
     if (bitmap) {
+      c.save();
+      if (hovered) {
+        c.beginPath();
+        c.arc(x, y, r + 3.5, 0, Math.PI * 2);
+        c.strokeStyle = "rgba(56,189,248,0.75)";
+        c.lineWidth = 1.6;
+        c.stroke();
+      }
       c.drawImage(bitmap, x - r, y - r, r * 2, r * 2);
+      c.beginPath();
+      c.arc(x, y, r, 0, Math.PI * 2);
+      c.strokeStyle = hovered ? "#38bdf8" : "rgba(148,163,184,0.35)";
+      c.lineWidth = hovered ? 1.5 : 1;
+      c.stroke();
+      c.restore();
       return;
     }
 
     const img = this.iconImages[tool.id];
     const ready = !!(img && img.complete && img.naturalWidth >= 32);
     c.save();
+    if (hovered) {
+      c.beginPath();
+      c.arc(x, y, r + 3.5, 0, Math.PI * 2);
+      c.strokeStyle = "rgba(56,189,248,0.75)";
+      c.lineWidth = 1.6;
+      c.stroke();
+    }
     c.beginPath();
     c.arc(x, y, r, 0, Math.PI * 2);
-    if (!ready) {
-      c.fillStyle = tool.color || "#14171a";
-      c.fill();
-    }
+    c.fillStyle = ready ? "#f1f5f9" : tool.color || "#1e293b";
+    c.fill();
     c.clip();
     if (ready) {
-      c.drawImage(img, x - r, y - r, r * 2, r * 2);
+      const pad = r * 0.2;
+      c.drawImage(img, x - r + pad, y - r + pad, (r - pad) * 2, (r - pad) * 2);
     } else {
-      this.drawFallbackGlyph(tool.logo || tool.name, x, y, r, "#ffffff", c);
+      this.drawFallbackGlyph(tool.logo || tool.name, x, y, r, "#f8fafc", c);
     }
     c.restore();
+
+    c.beginPath();
+    c.arc(x, y, r, 0, Math.PI * 2);
+    c.strokeStyle = hovered ? "#38bdf8" : "rgba(148,163,184,0.35)";
+    c.lineWidth = hovered ? 1.5 : 1;
+    c.stroke();
   }
 
   private renderPulses(alpha: number, now: number): void {
@@ -1229,7 +1258,7 @@ export class SkillTreeEngine {
     c.save();
     c.globalAlpha = alpha;
     c.setLineDash([2, 6]);
-    c.strokeStyle = "rgba(20,23,26,0.13)";
+    c.strokeStyle = "rgba(148,163,184,0.22)";
     c.lineWidth = 0.9;
     c.beginPath();
     c.arc(cx, cy, orbitR, -0.66, 0.66);
@@ -1260,17 +1289,17 @@ export class SkillTreeEngine {
         const ty = cy + Math.sin(angle) * orbitR;
         const isHovered = state.hoveredOrbitId === tool.id;
         const isMatched = !!(focusDisc && tool.disciplines.includes(focusDisc));
-        const isDimmed = !!(focusDisc && !isMatched && !tool.sponsor);
+        const isDimmed = !!(focusDisc && !isMatched);
 
         c.save();
-        c.globalAlpha = alpha * vis * (isDimmed ? 0.26 : 1);
+        c.globalAlpha = alpha * vis * (isDimmed ? 0.22 : 1);
         const rad = (isHovered || isMatched ? 20 : 17.5) * s;
         this.drawToolBubble(tool, tx, ty, rad, isHovered, c);
-        c.font = `${isHovered || isMatched ? "600" : "500"} ${11 * s}px Inter, sans-serif`;
-        c.fillStyle = isHovered || isMatched ? "#14171a" : "#535b65";
+        c.font = `${isHovered || isMatched ? "600" : "500"} ${11 * s}px ${FONT_SANS}`;
+        c.fillStyle = isHovered || isMatched ? "#f8fafc" : "#94a3b8";
         c.textAlign = side === 1 ? "left" : "right";
         c.textBaseline = "middle";
-        c.fillText(tool.name, tx + side * (rad + 9), ty);
+        c.fillText(tool.name, tx + side * (rad + 10), ty);
         c.restore();
 
         this.hits.push({
@@ -1307,15 +1336,15 @@ export class SkillTreeEngine {
     c.globalAlpha = alpha;
     c.beginPath();
     c.arc(cx, cy + 540 * s, 430 * s, Math.PI * 1.16, Math.PI * 1.84);
-    c.strokeStyle = "rgba(20,23,26,0.08)";
+    c.strokeStyle = "rgba(148,163,184,0.14)";
     c.lineWidth = 1;
     c.stroke();
 
     c.beginPath();
     c.moveTo(cx, cy + 10);
     c.lineTo(cx, cy + (this.height - cy) * ease);
-    c.strokeStyle = "rgba(20,23,26,0.6)";
-    c.lineWidth = 1.3;
+    c.strokeStyle = disc ? rgba(disc.accent, 0.55) : "rgba(56,189,248,0.55)";
+    c.lineWidth = 1.4;
     c.stroke();
 
     const rayCount = 128;
@@ -1329,8 +1358,8 @@ export class SkillTreeEngine {
       c.beginPath();
       c.moveTo(cx, cy);
       c.lineTo(rx, ry);
-      c.strokeStyle = "rgba(20,23,26,0.09)";
-      c.lineWidth = 0.6;
+      c.strokeStyle = "rgba(148,163,184,0.12)";
+      c.lineWidth = 0.65;
       c.stroke();
 
       const isAccent = i % 9 === 0;
@@ -1338,32 +1367,37 @@ export class SkillTreeEngine {
       c.fillStyle = isAccent
         ? disc
           ? disc.accent
-          : "#a51c30"
+          : "#38bdf8"
         : i % 2 === 0
-          ? "#8c867c"
-          : "#cdc6b8";
+          ? "#64748b"
+          : "#334155";
       c.fillRect(rx - box / 2, ry - box / 2, box, box);
     }
 
     c.beginPath();
-    c.arc(cx, cy, 9, 0, Math.PI * 2);
-    c.fillStyle = disc ? disc.accent : "#14171a";
+    c.arc(cx, cy, 15, 0, Math.PI * 2);
+    c.fillStyle = rgba(disc ? disc.accent : "#38bdf8", 0.18);
     c.fill();
-    c.strokeStyle = "#ffffff";
-    c.lineWidth = 2;
+
+    c.beginPath();
+    c.arc(cx, cy, 9, 0, Math.PI * 2);
+    c.fillStyle = disc ? disc.accent : "#38bdf8";
+    c.fill();
+    c.strokeStyle = "#070b14";
+    c.lineWidth = 2.2;
     c.stroke();
 
     c.textAlign = "center";
-    c.font = `500 ${11.5 * s}px Inter, sans-serif`;
-    c.fillStyle = "#79818c";
+    c.font = `500 ${11.5 * s}px ${FONT_MONO}`;
+    c.fillStyle = disc ? disc.accent : "#38bdf8";
     c.fillText(skill.disciplineName.toUpperCase(), cx, cy - 224 * s);
-    c.font = `600 ${18 * s}px Inter, sans-serif`;
-    c.fillStyle = "#14171a";
-    c.fillText(skill.title, cx, cy - 200 * s);
-    c.font = `400 ${12 * s}px Inter, sans-serif`;
-    c.fillStyle = "#5e6670";
+    c.font = `600 ${19 * s}px ${FONT_DISPLAY}`;
+    c.fillStyle = "#f8fafc";
+    c.fillText(skill.title, cx, cy - 199 * s);
+    c.font = `400 ${12 * s}px ${FONT_SANS}`;
+    c.fillStyle = "#94a3b8";
     const unit = skill.resources.length === 1 ? "free material" : "free materials";
-    c.fillText(`${skill.resources.length.toLocaleString("en-US")} ${unit}`, cx, cy - 179 * s);
+    c.fillText(`${skill.resources.length.toLocaleString("en-US")} ${unit}`, cx, cy - 178 * s);
 
     skill.resources.slice(0, 6).forEach((res, idx) => {
       const info = getSourceInfo(res.url);
@@ -1374,19 +1408,19 @@ export class SkillTreeEngine {
       const lx = isRight ? cx + 215 * s : cx - 215 * s;
 
       c.textAlign = isRight ? "left" : "right";
-      c.font = `500 ${10.5 * s}px Inter, sans-serif`;
-      c.fillStyle = "#79818c";
+      c.font = `500 ${10.5 * s}px ${FONT_MONO}`;
+      c.fillStyle = "#7c8ea6";
       c.fillText(kicker, lx, ly);
-      c.font = `500 ${12.5 * s}px Inter, sans-serif`;
-      c.fillStyle = "#14171a";
+      c.font = `500 ${12.5 * s}px ${FONT_SANS}`;
+      c.fillStyle = "#f1f5f9";
       const label = res.title.length > 34 ? `${res.title.slice(0, 33)}…` : res.title;
       c.fillText(label, lx, ly + 16 * s);
 
       c.beginPath();
       c.moveTo(isRight ? lx - 10 : lx + 10, ly + 8 * s);
       c.lineTo(isRight ? cx + 160 * s : cx - 160 * s, ly + 8 * s);
-      c.strokeStyle = "rgba(20,23,26,0.14)";
-      c.lineWidth = 0.8;
+      c.strokeStyle = "rgba(148,163,184,0.2)";
+      c.lineWidth = 0.85;
       c.stroke();
 
       this.hits.push({
@@ -1414,9 +1448,9 @@ export class SkillTreeEngine {
     const rot = cam.toolsRot || 0;
     const allTools = this.store.data.orbitalTools;
 
-    const ring1 = allTools.filter((t) => t.sponsor || t.tier === 1);
-    const ring2 = allTools.filter((t) => !t.sponsor && t.tier === 2);
-    const ring3 = allTools.filter((t) => !t.sponsor && t.tier !== 1 && t.tier !== 2);
+    const ring1 = allTools.filter((t) => t.tier === 1);
+    const ring2 = allTools.filter((t) => t.tier === 2);
+    const ring3 = allTools.filter((t) => t.tier !== 1 && t.tier !== 2);
     const rings = [
       { list: ring1, r: 162 * u, baseRad: 18 * u, speed: 1 },
       { list: ring2, r: 262 * u, baseRad: 14.5 * u, speed: -0.58 },
@@ -1424,8 +1458,8 @@ export class SkillTreeEngine {
     ];
 
     const c = this.ctx;
-    c.strokeStyle = "rgba(20,23,26,0.08)";
-    c.lineWidth = 0.75;
+    c.strokeStyle = "rgba(148,163,184,0.13)";
+    c.lineWidth = 0.8;
     c.beginPath();
     [102 * u, 162 * u, 262 * u, 352 * u].forEach((rad) => {
       c.moveTo(cx + rad, cy);
@@ -1434,14 +1468,14 @@ export class SkillTreeEngine {
     c.stroke();
 
     const outerTickR = 382 * u;
-    c.strokeStyle = "rgba(20,23,26,0.13)";
-    c.lineWidth = 0.85;
+    c.strokeStyle = "rgba(56,189,248,0.25)";
+    c.lineWidth = 0.9;
     c.beginPath();
     c.arc(cx, cy, outerTickR, 0, Math.PI * 2);
     c.stroke();
 
-    c.strokeStyle = "rgba(20,23,26,0.12)";
-    c.lineWidth = 0.75;
+    c.strokeStyle = "rgba(148,163,184,0.22)";
+    c.lineWidth = 0.8;
     c.beginPath();
     for (let i = 0; i < 72; i++) {
       const a = (i / 72) * Math.PI * 2 + rot * 0.15;
@@ -1457,37 +1491,35 @@ export class SkillTreeEngine {
     const hoveredTool = state.hoveredOrbitId
       ? allTools.find((t) => t.id === state.hoveredOrbitId) || null
       : null;
-    const totalTools = allTools.filter((t) => !t.sponsor).length;
+    const totalTools = allTools.length;
     const catCount =
       cat === "All"
         ? totalTools
         : cat === "My Stack"
           ? state.savedTools.size
-          : allTools.filter((t) => !t.sponsor && t.category === cat).length;
+          : allTools.filter((t) => t.category === cat).length;
 
     c.textAlign = "center";
     c.textBaseline = "middle";
     if (hoveredTool) {
-      c.font = `600 ${19 * u}px Inter, sans-serif`;
-      c.fillStyle = "#14171a";
+      c.font = `600 ${19 * u}px ${FONT_DISPLAY}`;
+      c.fillStyle = "#f8fafc";
       c.fillText(hoveredTool.name, cx, cy - 10 * u, 180 * u);
-      c.font = `500 ${11 * u}px Inter, sans-serif`;
-      c.fillStyle = "#5e6670";
-      const sub = hoveredTool.sponsor
-        ? "Click to book slot"
-        : `${hoveredTool.cat || hoveredTool.category}${
-            hoveredTool.badge ? ` · ${hoveredTool.badge}` : ""
-          }`;
+      c.font = `500 ${11 * u}px ${FONT_SANS}`;
+      c.fillStyle = "#94a3b8";
+      const sub = `${hoveredTool.cat || hoveredTool.category}${
+        hoveredTool.badge ? ` · ${hoveredTool.badge}` : ""
+      }`;
       c.fillText(sub, cx, cy + 12 * u, 180 * u);
     } else {
-      c.font = `300 ${25 * u}px Inter, sans-serif`;
-      c.fillStyle = "#14171a";
+      c.font = `500 ${24 * u}px ${FONT_DISPLAY}`;
+      c.fillStyle = "#f8fafc";
       c.fillText(cat === "All" ? "AI STACK" : cat.toUpperCase(), cx, cy - 10 * u, 180 * u);
-      c.font = `500 ${11 * u}px Inter, sans-serif`;
-      c.fillStyle = "#79818c";
+      c.font = `400 ${11 * u}px ${FONT_SANS}`;
+      c.fillStyle = "#94a3b8";
       c.fillText(
         cat === "All"
-          ? `${totalTools} HQ tools · scroll to spin`
+          ? `${totalTools} curated tools · scroll to spin`
           : `${catCount} ${catCount === 1 ? "tool" : "tools"} · scroll to spin`,
         cx,
         cy + 13 * u,
@@ -1508,14 +1540,14 @@ export class SkillTreeEngine {
         const isSaved = state.savedTools.has(tool.id);
 
         let matches = true;
-        if (cat === "My Stack") matches = !tool.sponsor && isSaved;
-        else if (cat !== "All") matches = !!tool.sponsor || tool.category === cat;
+        if (cat === "My Stack") matches = isSaved;
+        else if (cat !== "All") matches = tool.category === cat;
 
         const dimmed = !matches && !isHovered;
         const rad =
-          ring.baseRad * (isHovered ? 1.32 : matches && cat !== "All" && !tool.sponsor ? 1.15 : 1);
+          ring.baseRad * (isHovered ? 1.32 : matches && cat !== "All" ? 1.15 : 1);
 
-        if (dimmed) c.globalAlpha = 0.18;
+        if (dimmed) c.globalAlpha = 0.16;
         this.drawToolBubble(tool, tx, ty, rad, isHovered, c);
         if (dimmed) c.globalAlpha = 1;
 
@@ -1536,16 +1568,19 @@ export class SkillTreeEngine {
 
     if (hoverLabel) {
       const { name, tx, ty, rad } = hoverLabel;
-      c.font = `600 ${12 * u}px Inter, sans-serif`;
-      const pillW = c.measureText(name).width + 16;
-      const pillH = 24;
+      c.font = `600 ${12 * u}px ${FONT_SANS}`;
+      const pillW = c.measureText(name).width + 18;
+      const pillH = 26;
       const px = tx - pillW / 2;
-      const py = ty - rad - pillH - 8;
-      c.fillStyle = "#14171a";
+      const py = ty - rad - pillH - 9;
+      c.fillStyle = "rgba(15, 23, 42, 0.94)";
       c.beginPath();
-      c.roundRect(px, py, pillW, pillH, 5);
+      c.roundRect(px, py, pillW, pillH, 7);
       c.fill();
-      c.fillStyle = "#ffffff";
+      c.strokeStyle = "rgba(56, 189, 248, 0.5)";
+      c.lineWidth = 1;
+      c.stroke();
+      c.fillStyle = "#f8fafc";
       c.textAlign = "center";
       c.textBaseline = "middle";
       c.fillText(name, tx, py + pillH / 2);

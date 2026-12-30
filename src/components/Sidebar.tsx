@@ -31,10 +31,9 @@ function CheckMark() {
 
 interface SidebarProps {
   store: SkillTreeStore;
-  onOpenSponsor: () => void;
 }
 
-export function Sidebar({ store, onOpenSponsor }: SidebarProps) {
+export function Sidebar({ store }: SidebarProps) {
   const { state, discById, skillById, data } = store;
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -113,73 +112,56 @@ export function Sidebar({ store, onOpenSponsor }: SidebarProps) {
           />
           <div id="sbToolList">
             {filtered.length > 0 ? (
-              <>
-                {filtered.map((tool) => {
-                  const info = getSourceInfo(tool.domain || tool.url);
-                  const saved = state.savedTools.has(tool.id);
-                  return (
-                    <div
-                      key={tool.id}
-                      className={`tool-card${tool.featured ? " featured" : ""}`}
-                    >
-                      <div className="tool-card-top">
-                        <div className="res-ico">
-                          <SourceIcon info={info} />
-                        </div>
-                        <div className="tool-card-meta">
-                          <div className="tool-card-name-row">
-                            <div className="tool-card-name">{tool.name}</div>
-                            {tool.featured ? (
-                              <span className="tool-feat-badge">
-                                {tool.featuredLabel || "Featured"}
-                              </span>
-                            ) : null}
-                          </div>
-                          <div className="tool-card-cat">{tool.cat || tool.category}</div>
-                        </div>
+              filtered.map((tool) => {
+                const info = getSourceInfo(tool.domain || tool.url);
+                const saved = state.savedTools.has(tool.id);
+                return (
+                  <div
+                    key={tool.id}
+                    className={`tool-card${tool.featured ? " featured" : ""}`}
+                  >
+                    <div className="tool-card-top">
+                      <div className="res-ico">
+                        <SourceIcon info={info} />
                       </div>
-                      <div className="tool-card-desc">{tool.desc || tool.cat}</div>
-                      <div className="tool-card-foot">
-                        <span className="res-badge">{tool.badge || "Free"}</span>
-                        <div className="tool-card-actions">
-                          <button
-                            type="button"
-                            className={`tool-save-btn${saved ? " saved" : ""}`}
-                            onClick={() => store.toggleSavedTool(tool.id)}
-                          >
-                            {saved ? "In Stack" : "+ Stack"}
-                          </button>
-                          {tool.url ? (
-                            <a
-                              className="tool-open-btn"
-                              href={tool.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              Open
-                            </a>
+                      <div className="tool-card-meta">
+                        <div className="tool-card-name-row">
+                          <div className="tool-card-name">{tool.name}</div>
+                          {tool.featured ? (
+                            <span className="tool-feat-badge">
+                              {tool.featuredLabel || "Featured"}
+                            </span>
                           ) : null}
                         </div>
+                        <div className="tool-card-cat">{tool.cat || tool.category}</div>
                       </div>
                     </div>
-                  );
-                })}
-                {category !== "My Stack" ? (
-                  <button
-                    type="button"
-                    className="tool-card sponsor-cta"
-                    onClick={onOpenSponsor}
-                  >
-                    <div className="tool-card-name" style={{ marginBottom: 4 }}>
-                      + Feature your AI tool here
+                    <div className="tool-card-desc">{tool.desc || tool.cat}</div>
+                    <div className="tool-card-foot">
+                      <span className="res-badge">{tool.badge || "Free"}</span>
+                      <div className="tool-card-actions">
+                        <button
+                          type="button"
+                          className={`tool-save-btn${saved ? " saved" : ""}`}
+                          onClick={() => store.toggleSavedTool(tool.id)}
+                        >
+                          {saved ? "In Stack" : "+ Stack"}
+                        </button>
+                        {tool.url ? (
+                          <a
+                            className="tool-open-btn"
+                            href={tool.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Open
+                          </a>
+                        ) : null}
+                      </div>
                     </div>
-                    <div className="tool-card-desc">
-                      Pin your product at #1 in {category}, on the inner ring, and inside
-                      matching skill sidebars.
-                    </div>
-                  </button>
-                ) : null}
-              </>
+                  </div>
+                );
+              })
             ) : (
               <div className="sb-desc" style={{ padding: "12px 2px" }}>
                 {category === "My Stack"
@@ -190,8 +172,12 @@ export function Sidebar({ store, onOpenSponsor }: SidebarProps) {
           </div>
         </div>
         <div className="sb-footer" id="sbFooter">
-          <button type="button" className="btn primary" onClick={onOpenSponsor}>
-            Feature your AI tool
+          <button
+            type="button"
+            className="btn"
+            onClick={() => store.setToolCategory("All")}
+          >
+            Back to full atlas
           </button>
         </div>
       </aside>
@@ -240,18 +226,16 @@ export function Sidebar({ store, onOpenSponsor }: SidebarProps) {
             </strong>{" "}
             learned · <strong>{totalRes.toLocaleString("en-US")}</strong> free materials
           </div>
+          <div className="sb-progress" aria-hidden="true">
+            <div
+              className="sb-progress-bar"
+              style={{
+                width: `${skillCount > 0 ? Math.round((learnedCount / skillCount) * 100) : 0}%`,
+                background: activeDisc.accent,
+              }}
+            />
+          </div>
           <div className="sb-desc">{activeDisc.summary}</div>
-
-          {activeDisc.deepLink ? (
-            <a
-              className="sb-deep-link"
-              href={activeDisc.deepLink.url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {activeDisc.deepLink.label}
-            </a>
-          ) : null}
 
           <div className="sb-sec">Skills</div>
           {activeDisc.skills.map((skill, idx) => {
@@ -537,6 +521,17 @@ export function Sidebar({ store, onOpenSponsor }: SidebarProps) {
             </>
           ) : null}
         </div>
+        {progress.done > 0 ? (
+          <div className="sb-progress" aria-hidden="true">
+            <div
+              className="sb-progress-bar"
+              style={{
+                width: `${Math.min(100, Math.round((progress.done / Math.max(1, progress.total)) * 100))}%`,
+                background: activeDisc.accent,
+              }}
+            />
+          </div>
+        ) : null}
         <div className="sb-desc">{activeSkill.desc}</div>
 
         {resources.length > 10 ? (
@@ -663,7 +658,11 @@ export function Sidebar({ store, onOpenSponsor }: SidebarProps) {
           style={
             isLearned
               ? undefined
-              : { background: activeDisc.accent, borderColor: activeDisc.accent }
+              : {
+                  background: activeDisc.accent,
+                  borderColor: activeDisc.accent,
+                  color: "#070b14",
+                }
           }
           onClick={() => store.toggleLearned(activeSkill.id)}
         >
